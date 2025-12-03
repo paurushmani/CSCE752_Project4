@@ -37,6 +37,7 @@ from example_interfaces.msg import Float32, UInt8
 from nav_msgs.msg import OccupancyGrid
 from visualization_msgs.msg import Marker, MarkerArray
 from geometry_msgs.msg import Point
+from geometry_msgs.msg import PoseStamped
 import numpy as np
 import math
 import random
@@ -103,6 +104,8 @@ class ParticleFilterNode(Node):
         # publishers / subscribers
         self.pose_pub = self.create_publisher(Pose2D, '/estimated_pose', 10)
         self.marker_pub = self.create_publisher(MarkerArray, '/particles', 1)
+        # visualize the estimated pose in rviz2
+        self.pose_stamped_pub = self.create_publisher(PoseStamped, '/estimated_pose_stamped', 10)
 
         # subscribe using parameterized topic names
         self.create_subscription(Twist, self.topic_cmd_vel, self.cmd_vel_cb, 10)
@@ -315,6 +318,21 @@ class ParticleFilterNode(Node):
         pose = self.compute_best_estimate_pose()
         self.pose_pub.publish(pose)
         self.get_logger().debug(f"Published estimated_pose: x={pose.x:.2f} y={pose.y:.2f} th={pose.theta:.2f}")
+
+        # Also publish estimated_pose_stamped for rviz2 visualization
+        ps = PoseStamped()
+        ps.header.frame_id = self.map_frame
+        ps.header.stamp = self.get_clock().now().to_msg()
+        ps.pose.position.x = pose.x
+        ps.pose.position.y = pose.y
+        ps.pose.position.z = 0.0
+
+        qz = math.sin(pose.theta / 2.0)
+        qw = math.cos(pose.theta / 2.0)
+        ps.pose.orientation.z = qz
+        ps.pose.orientation.w = qw
+
+        self.pose_stamped_pub.publish(ps)
 
     def publish_particles_timer(self):
         """Publish MarkerArray for RViz visualization."""
