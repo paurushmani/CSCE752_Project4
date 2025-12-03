@@ -33,7 +33,7 @@ Parameters (with defaults):
 import rclpy
 from rclpy.node import Node
 from geometry_msgs.msg import Twist, Pose2D
-from std_msgs.msg import Float32, UInt8
+from example_interfaces.msg import Float32, UInt8
 from nav_msgs.msg import OccupancyGrid
 from visualization_msgs.msg import Marker, MarkerArray
 from geometry_msgs.msg import Point
@@ -71,6 +71,7 @@ class ParticleFilterNode(Node):
         self.declare_parameter('min_lin_noise', 0.01)
         self.declare_parameter('min_ang_noise', 0.005)
         self.declare_parameter('neff_ratio', 0.5)  # resample threshold fraction of N
+        self.declare_parameter('compass_sigma', 0.2)
 
         # load params
         self.N = int(self.get_parameter('N_particles').value)
@@ -86,6 +87,7 @@ class ParticleFilterNode(Node):
         self.min_lin_noise = float(self.get_parameter('min_lin_noise').value)
         self.min_ang_noise = float(self.get_parameter('min_ang_noise').value)
         self.neff_threshold = float(self.get_parameter('neff_ratio').value) * self.N
+        self.compass_sigma = float(self.get_parameter('compass_sigma').value)
 
         # internal state
         self.particles: typing.Optional[np.ndarray] = None   # shape (N,3) columns: x,y,theta
@@ -198,7 +200,7 @@ class ParticleFilterNode(Node):
         if self.particles is None or self.weights is None:
             return
         dtheta = angle_wrap(self.particles[:, 2] - heading)
-        probs = np.exp(-0.5 * (dtheta ** 2) / (self.get_parameter('compass_sigma').value ** 2))
+        probs = np.exp(-0.5 * (dtheta ** 2) / (self.compass_sigma ** 2))
         self.weights *= probs
         self._normalize_or_reset_weights()
 
