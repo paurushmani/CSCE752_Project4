@@ -1,4 +1,3 @@
-
 #!/usr/bin/env python3
 """
 Cleaned localization_node.py
