@@ -36,7 +36,7 @@ def generate_launch_description():
         executable='localization_node',
         name='localization_node',
         parameters=[{
-            'N_particles': 1000,
+            'N_particles': 10000,
             'topic_cmd_vel': '/cmd_vel',
             'topic_color': '/floor_sensor',
             'topic_compass': '/compass',
